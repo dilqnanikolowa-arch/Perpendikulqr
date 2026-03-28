@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Упражнение: Действия с отсечки</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .correct { border-color: #10B981; background-color: #ECFDF5; }
+        .incorrect { border-color: #EF4444; background-color: #FEF2F2; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8 font-sans">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div class="bg-indigo-600 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold">Действия с отсечки</h1>
+            <p class="opacity-90">Въведете правилния числов отговор за всяка задача</p>
+        </div>
+
+        <div id="quiz-container" class="p-6 space-y-8">
+            <!-- Questions will be injected here -->
+        </div>
+
+        <div class="p-6 bg-slate-100 border-t border-slate-200 flex justify-between items-center">
+            <div id="score-display" class="font-semibold text-slate-700">Прогрес: 0/10</div>
+            <button onclick="checkAll()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-medium transition">
+                Провери всички
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { id: 1, q: "Ако отсечката a = 2,5 cm и отсечката b = 3,5 cm са поставени една след друга, колко cm е сборната отсечка?", ans: "6" },
+            { id: 2, q: "Дадена е отсечка a = 4,6 cm. Втора отсечка е с 1,4 cm по-дълга. Колко cm е тя?", ans: "6" },
+            { id: 3, q: "Цяла отсечка е 5,5 cm. Едната ѝ част е 3 cm. Колко cm е другата част?", ans: "2.5" },
+            { id: 4, q: "Паметникът на София е висок 22 m. Пилонът е 14 m. Колко m е статуята?", ans: "8" },
+            { id: 5, q: "Тръба с дължина 8,36 m е срязана на две. Едната част е 2,85 m. Колко m е другата?", ans: "5.51" },
+            { id: 6, q: "Корпусът на кула е 141 m. Металната част е 3 пъти по-къса от него. Колко m е цялата кула?", ans: "188" },
+            { id: 7, q: "Отсечка LM = 6,2 cm. Колко cm е отсечка, равна на 3 x LM?", ans: "18.6" },
+            { id: 8, q: "Върху права са точките A, B и C. AB = 13 cm, AC = 4 cm. Ако C е между A и B, колко cm е BC?", ans: "9" },
+            { id: 9, q: "Върху права са точките A, B и C. AB = 13 cm, AC = 4 cm. Ако A е между C и B, колко cm е BC?", ans: "17" },
+            { id: 10, q: "Ако MP = 4,2 cm и PN = 5,8 cm, а P е между M и N, колко cm е цялата отсечка MN?", ans: "10" }
+        ];
+
+        function renderQuestions() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = questions.map((q, index) => `
+                <div class="space-y-3 pb-6 border-b border-slate-100 last:border-0">
+                    <div class="flex gap-4">
+                        <span class="bg-indigo-100 text-indigo-700 w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-bold">
+                            ${index + 1}
+                        </span>
+                        <p class="text-slate-800 text-lg pt-1">${q.q}</p>
+                    </div>
+                    <div class="ml-12 flex items-center gap-3">
+                        <input type="text" 
+                               id="q-${q.id}" 
+                               placeholder="Вашият отговор..." 
+                               class="border-2 border-slate-200 rounded-lg px-4 py-2 w-48 focus:outline-none focus:border-indigo-400 transition"
+                               onkeypress="if(event.key === 'Enter') checkSingle(${q.id})">
+                        <span id="feedback-${q.id}" class="hidden font-medium"></span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function checkSingle(id) {
+            const input = document.getElementById(`q-${id}`);
+            const feedback = document.getElementById(`feedback-${id}`);
+            const question = questions.find(q => q.id === id);
+            
+            const val = input.value.trim().replace(',', '.');
+            
+            if (val === question.ans) {
+                input.className = "border-2 correct rounded-lg px-4 py-2 w-48 focus:outline-none";
+                feedback.textContent = "✓ Вярно!";
+                feedback.className = "text-emerald-600";
+            } else if (val === "") {
+                input.className = "border-2 border-slate-200 rounded-lg px-4 py-2 w-48 focus:outline-none";
+                feedback.textContent = "";
+            } else {
+                input.className = "border-2 incorrect rounded-lg px-4 py-2 w-48 focus:outline-none";
+                feedback.textContent = "✕ Опитай пак";
+                feedback.className = "text-red-600";
+            }
+            feedback.classList.remove('hidden');
+            updateScore();
+        }
+
+        function checkAll() {
+            questions.forEach(q => checkSingle(q.id));
+        }
+
+        function updateScore() {
+            let correctCount = 0;
+            questions.forEach(q => {
+                const val = document.getElementById(`q-${q.id}`).value.trim().replace(',', '.');
+                if (val === q.ans) correctCount++;
+            });
+            document.getElementById('score-display').textContent = `Прогрес: ${correctCount}/${questions.length}`;
+        }
+
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>
